@@ -30,16 +30,26 @@ android {
 
     signingConfigs {
         release {
-            storeFile file(keystoreProperties.getProperty("storeFile") ?: System.getenv("APP_HATCHERY_STORE_FILE") ?: "PATH_TO_KEYSTORE_FILE")
-            storePassword keystoreProperties.getProperty("storePassword") ?: System.getenv("APP_HATCHERY_STORE_PASSWORD")
-            keyAlias keystoreProperties.getProperty("keyAlias") ?: System.getenv("APP_HATCHERY_KEY_ALIAS") ?: "key0"
-            keyPassword keystoreProperties.getProperty("keyPassword") ?: System.getenv("APP_HATCHERY_KEY_PASSWORD")
+            def resolvedStoreFile = keystoreProperties.getProperty("storeFile") ?: System.getenv("APP_HATCHERY_STORE_FILE")
+            if (resolvedStoreFile != null) {
+                storeFile file(resolvedStoreFile)
+                storePassword keystoreProperties.getProperty("storePassword") ?: System.getenv("APP_HATCHERY_STORE_PASSWORD")
+                keyAlias keystoreProperties.getProperty("keyAlias") ?: System.getenv("APP_HATCHERY_KEY_ALIAS") ?: "key0"
+                keyPassword keystoreProperties.getProperty("keyPassword") ?: System.getenv("APP_HATCHERY_KEY_PASSWORD")
+            } else {
+                // Local fallback for testing release builds without a real keystore
+                storeFile new File(System.getProperty("user.home"), ".android/debug.keystore")
+                storePassword "android"
+                keyAlias "androiddebugkey"
+                keyPassword "android"
+            }
         }
     }
 
     buildTypes {
         release {
-            minifyEnabled false
+            minifyEnabled true
+            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             signingConfig signingConfigs.release
         }
@@ -51,12 +61,10 @@ android {
     kotlinOptions {
         jvmTarget = '1.8'
     }
-    composeOptions{
-        kotlinCompilerExtensionVersion '1.8.2'
-    }
     buildFeatures {
         dataBinding = false
         compose = true
+        buildConfig = true
     }
     // Workaround for a crash in the bundled lifecycle lint detector during release lint analysis
     lint {
@@ -88,13 +96,8 @@ dependencies {
     implementation("androidx.navigation:navigation-compose:2.9.4")
     implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
 
-    api 'com.google.android.material:material:1.12.0'
-
     // GSON
     implementation "com.squareup.retrofit2:converter-gson:2.9.0"
-
-    // Glide
-    implementation "com.github.bumptech.glide:glide:4.16.0"
 
     // Dagger Hilt
 
@@ -108,33 +111,8 @@ dependencies {
     ksp "androidx.room:room-compiler:2.6.1"
     implementation "androidx.room:room-ktx:2.6.1"
 
-    implementation "com.google.accompanist:accompanist-systemuicontroller:0.36.0"
-
     //lottie:
     implementation("com.airbnb.android:lottie-compose:6.4.0")
-
-//    implementation 'com.google.dagger:hilt-android:2.51.1'
-//    kapt 'com.google.dagger:hilt-android-compiler:2.51.1'
-//    kapt "androidx.hilt:hilt-compiler:1.2.0"
-//    implementation "com.google.dagger:hilt-android:2.51.1"
-//    implementation 'androidx.preference:preference-ktx:1.2.1'
-//    kapt "com.google.dagger:hilt-android-compiler:2.51.1"
-//    implementation "androidx.hilt:hilt-lifecycle-viewmodel:1.0.0-alpha03"
-//    kapt "androidx.hilt:hilt-compiler:1.2.0"
-
-    // Room
-//    implementation "androidx.room:room-runtime:2.6.1"
-//    kapt "androidx.room:room-compiler:2.6.1"
-//    implementation "androidx.room:room-ktx:2.6.1"
-
-    // Fragment
-    implementation 'androidx.fragment:fragment-ktx:1.8.2'
-
-    // Navigation components
-    implementation "androidx.navigation:navigation-fragment-ktx:2.7.7"
-    implementation "androidx.navigation:navigation-ui-ktx:2.7.7"
-    implementation 'android.arch.navigation:navigation-fragment-ktx:1.0.0'
-    implementation 'android.arch.navigation:navigation-ui-ktx:1.0.0'
 
     // Architectural Components
     implementation "androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.4"
@@ -146,9 +124,6 @@ dependencies {
     // Coroutine Lifecycle Scopes
     implementation "androidx.lifecycle:lifecycle-runtime-ktx:2.8.4"
 
-    // Lifecycle
-    implementation "androidx.lifecycle:lifecycle-extensions:2.2.0"
-
     // Activity KTX for viewModels()
     implementation "androidx.activity:activity-ktx:1.9.1"
 
@@ -159,14 +134,10 @@ dependencies {
     //Firebase
     implementation platform('com.google.firebase:firebase-bom:33.1.2')
     implementation 'com.google.firebase:firebase-analytics'
-    implementation 'com.google.firebase:firebase-analytics'
     implementation 'com.google.firebase:firebase-crashlytics-ktx'
     implementation 'com.google.firebase:firebase-analytics-ktx'
     implementation 'com.google.firebase:firebase-config'
 
-
-    //Jsoup (html parser)
-    implementation 'org.jsoup:jsoup:1.15.4'
 
     // Pendo
     implementation "sdk.pendo.io:pendoIO:3.13.9.10193"
