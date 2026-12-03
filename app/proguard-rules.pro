@@ -19,3 +19,13 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# ----- Crashlytics: keep file + line numbers so stack traces are readable -----
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
+
+# ----- Pendo (uses reflection internally; from Pendo's official ProGuard guide) -----
+-keep class sdk.pendo.io.** { *; }
+-keep class external.sdk.pendo.io.** { *; }
+-dontwarn sdk.pendo.io.**
+-dontwarn external.sdk.pendo.io.**

@@ -7,10 +7,9 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import edu.emory.diabetes.education.data.local.Callback.insulinCalculatorCallback
 import edu.emory.diabetes.education.data.local.Database
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.SupervisorJob
+import edu.emory.diabetes.education.data.local.MIGRATION_3_4
+import edu.emory.diabetes.education.data.local.MIGRATION_4_5
 import javax.inject.Singleton
 
 @Module
@@ -24,7 +23,7 @@ object AppModule {
     ): Database {
         return Room.databaseBuilder(context, Database::class.java, Database.DB_NAME)
             .fallbackToDestructiveMigration()
-            .addCallback(insulinCalculatorCallback(CoroutineScope(SupervisorJob())))
+            .addMigrations(MIGRATION_3_4, MIGRATION_4_5)
             .build()
     }
 

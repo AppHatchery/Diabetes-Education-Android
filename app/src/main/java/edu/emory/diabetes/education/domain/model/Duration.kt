@@ -1,6 +1,6 @@
 package edu.emory.diabetes.education.domain.model
 
-import edu.emory.diabetes.education.presentation.fragments.sickDay.screens.symptomscreen.Symptom
+import edu.emory.diabetes.education.presentation.sickDay.screens.symptomscreen.Symptom
 
 data class DurationCategory(
     val id: String,
